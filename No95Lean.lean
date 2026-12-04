@@ -19,6 +19,15 @@ def phaseB : List Nat := [2, 7, 8, 13, 17, 20, 27, 30]
 def phaseC : List Nat := [3, 7, 9, 13, 19, 23, 25, 29]
 def phases : List (List Nat) := [phaseA, phaseB, phaseC]
 
+-- In F₂⁵, ternary-XOR closure characterizes an affine subset.
+-- This finite certificate checks the displayed lists directly.
+def ternaryClosed (p : List Nat) : Bool :=
+  p.all (fun a => p.all (fun b => p.all (fun c => p.contains (a ^^^ b ^^^ c))))
+
+theorem displayed_phases_ternary_closed :
+    phases.all (fun p => p.length == 8 && p.eraseDups.length == 8 && ternaryClosed p) = true := by
+  decide
+
 def excess (g : Nat → Nat) (p : List Nat) : Nat :=
   8 - ((p.map g).eraseDups).length
 
