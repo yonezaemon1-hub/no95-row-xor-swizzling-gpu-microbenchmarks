@@ -51,4 +51,42 @@ theorem arbitrary_two_row_overlap_constant
     (inverse_half_has_four_groups invCommon hCommonPerm commonHalf hCommonHalf)
     (fun g => otherHalf (invOther g))
 
+-- With at most one block from each occupied row per physical group, the
+-- paper's local max(0, multiplicity - 1) is one exactly when both rows use it.
+def localTwoRowExcess (common other : Bool) : Nat :=
+  (if common then 1 else 0) + (if other then 1 else 0) - 1
+
+theorem local_two_row_excess_eq_duplicate (common other : Bool) :
+    localTwoRowExcess common other =
+      (if common && other then 1 else 0) := by
+  cases common <;> cases other <;> decide
+
+def twoRowDuplicateScore (common other : Nat → Bool) : Nat :=
+  ((List.range 8).filter (fun g => common g && other g)).length
+
+theorem filter_filter_length (xs : List Nat) (p q : Nat → Bool) :
+    ((xs.filter p).filter q).length =
+      (xs.filter (fun x => p x && q x)).length := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+      cases hp : p x <;> cases hq : q x <;> simp [hp, hq, ih]
+
+theorem arbitrary_two_row_duplicate_score
+    (invCommon invOther : Nat → Nat)
+    (hCommonPerm : ((List.range 8).map invCommon).Perm (List.range 8))
+    (commonHalf otherHalf : Nat → Bool)
+    (hCommonHalf : ((List.range 8).filter commonHalf).length = 4) :
+    let common := fun g => commonHalf (invCommon g)
+    let other := fun g => otherHalf (invOther g)
+    twoRowDuplicateScore common other +
+      twoRowDuplicateScore common (fun g => !other g) = 4 := by
+  dsimp
+  have h := arbitrary_two_row_overlap_constant
+    invCommon invOther hCommonPerm commonHalf otherHalf hCommonHalf
+  dsimp at h
+  unfold twoRowDuplicateScore
+  rw [← filter_filter_length, ← filter_filter_length]
+  exact h
+
 end No95
