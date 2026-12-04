@@ -4,12 +4,14 @@ on:
     branches: [lean-no95-formalization]
     paths:
       - 'No95Lean.lean'
+      - 'No95Census.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/lean.yml'
   pull_request:
     paths:
       - 'No95Lean.lean'
+      - 'No95Census.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/lean.yml'
@@ -27,6 +29,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check absence of placeholders
         run: |
-          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean; then exit 1; fi
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Census.lean; then exit 1; fi
       - name: Compile proof
-        run: lake build No95Lean
+        run: lake build No95Census
