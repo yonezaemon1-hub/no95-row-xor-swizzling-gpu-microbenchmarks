@@ -6,6 +6,7 @@ on:
       - 'No95Lean.lean'
       - 'No95Census.lean'
       - 'No95PairCertificate.lean'
+      - 'No95Obstruction.lean'
       - 'No95PairChunk*.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
@@ -15,6 +16,7 @@ on:
       - 'No95Lean.lean'
       - 'No95Census.lean'
       - 'No95PairCertificate.lean'
+      - 'No95Obstruction.lean'
       - 'No95PairChunk*.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
@@ -37,6 +39,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check absence of placeholders
         run: |
-          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Census.lean No95PairCertificate.lean No95PairChunk*.lean; then exit 1; fi
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Census.lean No95PairCertificate.lean No95Obstruction.lean No95PairChunk*.lean; then exit 1; fi
       - name: Compile proof
-        run: lake build No95PairChunk${{ matrix.chunk }}
+        run: lake build No95Obstruction No95PairChunk${{ matrix.chunk }}
