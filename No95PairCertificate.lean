@@ -642,11 +642,11 @@ def calculateShiftMask (phase : Nat) : Nat :=
     if excess (normalizedXor n) (phaseBlocks phase) == 0
     then acc ||| (1 <<< n) else acc) 0
 
--- The first chunk is a timing and correctness gate before the remaining 612.
+-- The first chunk is a timing and correctness gate before the remaining rows.
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem certificate_first_eight :
-    (pairCertificate.take 8).all (fun (p,mask) => calculateShiftMask p == mask) = true := by
+theorem certificate_first_thirty_two :
+    (pairCertificate.take 32).all (fun (p,mask) => calculateShiftMask p == mask) = true := by
   decide
 
 set_option maxRecDepth 16384 in
