@@ -70,7 +70,8 @@ theorem filter_filter_length (xs : List Nat) (p q : Nat → Bool) :
   induction xs with
   | nil => rfl
   | cons x rest ih =>
-      cases hp : p x <;> cases hq : q x <;> simp [hp, hq, ih]
+      cases hp : p x <;> cases hq : q x <;>
+        simp [hp, hq, Bool.and_comm]
 
 theorem arbitrary_two_row_duplicate_score
     (invCommon invOther : Nat → Nat)
