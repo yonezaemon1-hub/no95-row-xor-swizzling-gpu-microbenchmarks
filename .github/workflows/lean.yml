@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
       - name: Check absence of placeholders
         run: |
           if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean; then exit 1; fi
