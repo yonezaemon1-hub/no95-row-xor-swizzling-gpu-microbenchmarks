@@ -666,9 +666,9 @@ theorem certificate_phase_masks_distinct :
   decide
 
 def exceptionalPairs : List (Nat × Nat) :=
-  (List.range 620).flatMap (fun i =>
-    ((List.range i).filter (fun j =>
-      (certifiedShifts i &&& certifiedShifts j) == 0)).map (fun j => (i,j)))
+  pairCertificate.zipIdx.flatMap (fun (p,i) =>
+    (pairCertificate.zipIdx.take i).filterMap (fun (q,j) =>
+      if (p.2 &&& q.2) == 0 then some (i,j) else none))
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
