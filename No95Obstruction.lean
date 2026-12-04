@@ -14,7 +14,8 @@ theorem split_intersections (shared : List Nat) (inOtherHalf : Nat → Bool) :
   induction shared with
   | nil => rfl
   | cons g rest ih =>
-      cases h : inOtherHalf g <;> simp [List.filter_cons, h, ih]
+      cases h : inOtherHalf g <;>
+        simp [h, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm, ih]
 
 theorem half_row_constant_excess (shared : List Nat)
     (hShared : shared.length = 4) (inOtherHalf : Nat → Bool) :
