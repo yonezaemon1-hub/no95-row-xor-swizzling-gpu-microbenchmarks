@@ -90,4 +90,41 @@ theorem arbitrary_two_row_duplicate_score
   rw [← filter_filter_length, ← filter_filter_length]
   exact h
 
+-- Sum the paper's local max(0, n-1) over the eight physical groups.
+def paperTwoRowScore (common other : Nat → Bool) : Nat :=
+  (List.range 8).foldl
+    (fun total g => total + localTwoRowExcess (common g) (other g)) 0
+
+theorem foldl_local_score (xs : List Nat) (common other : Nat → Bool)
+    (acc : Nat) :
+    xs.foldl (fun n g => n + localTwoRowExcess (common g) (other g)) acc =
+      acc + (xs.filter (fun g => common g && other g)).length := by
+  induction xs generalizing acc with
+  | nil => simp
+  | cons g rest ih =>
+      simp only [List.foldl_cons]
+      rw [ih]
+      rw [local_two_row_excess_eq_duplicate]
+      cases h : common g && other g <;>
+        simp [List.filter_cons, h, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+
+theorem paper_two_row_score_eq_duplicate (common other : Nat → Bool) :
+    paperTwoRowScore common other = twoRowDuplicateScore common other := by
+  simpa [paperTwoRowScore, twoRowDuplicateScore] using
+    foldl_local_score (List.range 8) common other 0
+
+theorem arbitrary_inverse_rows_paper_score
+    (invCommon invOther : Nat → Nat)
+    (hCommonPerm : ((List.range 8).map invCommon).Perm (List.range 8))
+    (commonHalf otherHalf : Nat → Bool)
+    (hCommonHalf : ((List.range 8).filter commonHalf).length = 4) :
+    let common := fun g => commonHalf (invCommon g)
+    let other := fun g => otherHalf (invOther g)
+    paperTwoRowScore common other +
+      paperTwoRowScore common (fun g => !other g) = 4 := by
+  dsimp
+  rw [paper_two_row_score_eq_duplicate, paper_two_row_score_eq_duplicate]
+  exact arbitrary_two_row_duplicate_score
+    invCommon invOther hCommonPerm commonHalf otherHalf hCommonHalf
+
 end No95
