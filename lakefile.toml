@@ -1,0 +1,6 @@
+name = "no95_lean"
+version = "0.1.0"
+defaultTargets = ["No95Lean"]
+
+[[lean_lib]]
+name = "No95Lean"
