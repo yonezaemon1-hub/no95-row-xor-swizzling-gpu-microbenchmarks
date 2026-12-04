@@ -21,15 +21,19 @@ No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
   checked in the certificate file and rows 32–619 in chunks of at most 74.
 - `No95Obstruction.lean` proves for an arbitrary four-element shared group
   list and any Boolean partition of the other row's groups that the two
-  overlap counts sum to four, so both cannot vanish. It also verifies the
-  concrete quadratic formula and a parallelogram witness showing that this
+  overlap counts sum to four, so both cannot vanish. It also checks
+  all 70×70 four-group mask pairs using the paper's exact duplicate-excess
+  definition and proves the resulting equality for arbitrary four-group masks
+  in 0..255. It verifies the concrete quadratic formula and a parallelogram witness showing that this
   map is not globally affine over F₂.
 
 ## Remaining proof boundaries
 
-The abstract half-row partition theorem is not yet linked inside Lean to
-the `exceptionalProfile` predicate and to collision excess under every
-row-bijective layout. The finite generator is not accompanied by a generic
+The generic four-group-mask collision theorem now uses the paper's
+duplicate-excess score. The reduction from `exceptionalProfile` and an
+arbitrary row-bijective layout to its shared and complementary physical
+four-group masks is still explained mathematically, rather than proved as
+a Lean theorem. The finite generator is not accompanied by a generic
 proof that every eight-element ternary-closed subset of F₂⁵ is one of its
 cosets. The universal degree-one lower bound requires a formal reduction of
 every row-bijective globally affine group map to a row-XOR map; the
