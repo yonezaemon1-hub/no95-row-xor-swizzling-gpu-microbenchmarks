@@ -127,4 +127,34 @@ theorem arbitrary_inverse_rows_paper_score
   exact arbitrary_two_row_duplicate_score
     invCommon invOther hCommonPerm commonHalf otherHalf hCommonHalf
 
+theorem phase_profile_inverse_score (a b commonRow splitRow : Nat)
+    (invCommon invSplit : Nat → Nat)
+    (hPerm : ((List.range 8).map invCommon).Perm (List.range 8))
+    (hBoundCommon : ∀ g, invCommon g < 8)
+    (hBoundSplit : ∀ g, invSplit g < 8)
+    (hSame : ∀ x, x < 8 →
+      a.testBit (8 * commonRow + x) = b.testBit (8 * commonRow + x))
+    (hComplement : ∀ x, x < 8 →
+      b.testBit (8 * splitRow + x) = !a.testBit (8 * splitRow + x))
+    (hFour : ((List.range 8).filter
+      (fun x => a.testBit (8 * commonRow + x))).length = 4) :
+    paperTwoRowScore
+        (fun g => a.testBit (8 * commonRow + invCommon g))
+        (fun g => a.testBit (8 * splitRow + invSplit g)) +
+      paperTwoRowScore
+        (fun g => b.testBit (8 * commonRow + invCommon g))
+        (fun g => b.testBit (8 * splitRow + invSplit g)) = 4 := by
+  have hc : (fun g => b.testBit (8 * commonRow + invCommon g)) =
+      (fun g => a.testBit (8 * commonRow + invCommon g)) := by
+    funext g
+    exact (hSame (invCommon g) (hBoundCommon g)).symm
+  have hs : (fun g => b.testBit (8 * splitRow + invSplit g)) =
+      (fun g => !a.testBit (8 * splitRow + invSplit g)) := by
+    funext g
+    exact hComplement (invSplit g) (hBoundSplit g)
+  rw [hc, hs]
+  exact arbitrary_inverse_rows_paper_score invCommon invSplit hPerm
+    (fun x => a.testBit (8 * commonRow + x))
+    (fun x => a.testBit (8 * splitRow + x)) hFour
+
 end No95
