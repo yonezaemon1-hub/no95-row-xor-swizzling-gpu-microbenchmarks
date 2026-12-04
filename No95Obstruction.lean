@@ -49,8 +49,8 @@ theorem four_group_mask_count : fourGroupMasks.length = 70 := by
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem first_five_half_masks_constant_excess :
-    (fourGroupMasks.take 5).all (fun s =>
+theorem all_half_masks_constant_excess :
+    fourGroupMasks.all (fun s =>
       fourGroupMasks.all (fun t => twoPhaseHalfExcess s t == 4)) = true := by
   decide
 
