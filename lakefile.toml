@@ -1,6 +1,6 @@
 name = "no95_lean"
 version = "0.1.0"
-defaultTargets = ["No95Lean", "No95Census", "No95PairCertificate"]
+defaultTargets = ["No95Lean", "No95Census", "No95PairCertificate", "No95PairChunk0", "No95PairChunk1", "No95PairChunk2", "No95PairChunk3", "No95PairChunk4", "No95PairChunk5", "No95PairChunk6", "No95PairChunk7"]
 
 [[lean_lib]]
 name = "No95Lean"
@@ -10,3 +10,27 @@ name = "No95Census"
 
 [[lean_lib]]
 name = "No95PairCertificate"
+
+[[lean_lib]]
+name = "No95PairChunk0"
+
+[[lean_lib]]
+name = "No95PairChunk1"
+
+[[lean_lib]]
+name = "No95PairChunk2"
+
+[[lean_lib]]
+name = "No95PairChunk3"
+
+[[lean_lib]]
+name = "No95PairChunk4"
+
+[[lean_lib]]
+name = "No95PairChunk5"
+
+[[lean_lib]]
+name = "No95PairChunk6"
+
+[[lean_lib]]
+name = "No95PairChunk7"
