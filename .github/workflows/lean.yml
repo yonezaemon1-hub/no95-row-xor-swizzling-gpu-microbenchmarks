@@ -20,9 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
-        with:
-          auto-config: false
+      - name: Install official Lean toolchain manager
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check absence of placeholders
         run: |
           if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean; then exit 1; fi
