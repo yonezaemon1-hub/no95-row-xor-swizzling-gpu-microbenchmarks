@@ -31,6 +31,29 @@ theorem half_row_not_both_conflict_free (shared : List Nat)
   have h := half_row_constant_excess shared hShared inOtherHalf
   simp [hFirst, hSecond] at h
 
+-- A four-group row slice is a mask with exactly four bits in 0..7.
+-- The second row's two complementary logical halves have physical masks
+-- T and (255 XOR T) under any bijection of the eight groups.
+def maskBlocks (m : Nat) : List Nat :=
+  (List.range 8).filter (fun g => m.testBit g)
+
+def fourGroupMasks : List Nat :=
+  (List.range 256).filter (fun m => (maskBlocks m).length == 4)
+
+def twoPhaseHalfExcess (shared other : Nat) : Nat :=
+  excess id (maskBlocks shared ++ maskBlocks other) +
+    excess id (maskBlocks shared ++ maskBlocks (255 ^^^ other))
+
+theorem four_group_mask_count : fourGroupMasks.length = 70 := by
+  decide
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem first_five_half_masks_constant_excess :
+    (fourGroupMasks.take 5).all (fun s =>
+      fourGroupMasks.all (fun t => twoPhaseHalfExcess s t == 4)) = true := by
+  decide
+
 -- A globally affine F₂ map has vanishing parallelogram difference.
 -- The displayed quadratic map violates it on row bit r₁ and column bit x₁.
 theorem quadratic_not_globally_affine :
