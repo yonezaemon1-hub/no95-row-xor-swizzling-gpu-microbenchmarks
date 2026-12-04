@@ -4,6 +4,7 @@ on:
     branches: [lean-no95-formalization]
     paths:
       - 'No95Obstruction.lean'
+      - 'No95ProfileBridge.lean'
       - 'No95Lean.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
@@ -11,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'No95Obstruction.lean'
+      - 'No95ProfileBridge.lean'
       - 'No95Lean.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
@@ -29,6 +31,8 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check absence of placeholders
         run: |
-          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Obstruction.lean; then exit 1; fi
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Obstruction.lean No95ProfileBridge.lean; then exit 1; fi
       - name: Compile proof
-        run: lake build No95Obstruction
+        run: |
+          lake build No95PairCertificate No95Obstruction
+          lake env lean No95ProfileBridge.lean
