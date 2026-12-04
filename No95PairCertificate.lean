@@ -656,6 +656,7 @@ theorem certificate_covers_generated_phases :
       (pairCertificate.map Prod.fst).contains p) = true := by
   decide
 
+set_option maxRecDepth 16384 in
 theorem certificate_has_620_rows : pairCertificate.length = 620 := by
   decide
 
