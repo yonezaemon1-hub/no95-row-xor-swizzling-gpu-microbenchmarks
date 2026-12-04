@@ -41,6 +41,16 @@ def normalizedXor (n z : Nat) : Nat :=
     else n / 64 % 8
   x ^^^ c
 
+-- n encodes all four offsets c₀,c₁,c₂,c₃ in base eight (0 <= n < 4096).
+def anyRowXor (n z : Nat) : Nat :=
+  let r := z / 8
+  let x := z % 8
+  let c := if r == 0 then n % 8
+    else if r == 1 then n / 8 % 8
+    else if r == 2 then n / 64 % 8
+    else n / 512 % 8
+  x ^^^ c
+
 -- All four row restrictions of Q have eight different images.
 theorem quadratic_rows_bijective :
     (List.range 4).all (fun r =>
@@ -60,6 +70,13 @@ set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
 theorem normalized_xor_min_four :
     (List.range 512).all (fun n => decide (4 ≤ totalExcess (normalizedXor n))) = true := by
+  decide
+
+-- This avoids treating normalization by a common shift as an unproved axiom.
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem all_row_xor_min_four :
+    (List.range 4096).all (fun n => decide (4 ≤ totalExcess (anyRowXor n))) = true := by
   decide
 
 end No95
