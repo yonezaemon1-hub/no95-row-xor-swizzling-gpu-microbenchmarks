@@ -1,6 +1,9 @@
 name = "no95_lean"
 version = "0.1.0"
-defaultTargets = ["No95Lean"]
+defaultTargets = ["No95Lean", "No95Census"]
 
 [[lean_lib]]
 name = "No95Lean"
+
+[[lean_lib]]
+name = "No95Census"
