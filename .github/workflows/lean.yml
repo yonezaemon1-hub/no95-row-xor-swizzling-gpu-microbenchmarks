@@ -5,6 +5,7 @@ on:
     paths:
       - 'No95Lean.lean'
       - 'No95Census.lean'
+      - 'No95PairCertificate.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/lean.yml'
@@ -12,6 +13,7 @@ on:
     paths:
       - 'No95Lean.lean'
       - 'No95Census.lean'
+      - 'No95PairCertificate.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/lean.yml'
@@ -29,6 +31,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check absence of placeholders
         run: |
-          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Census.lean; then exit 1; fi
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Census.lean No95PairCertificate.lean; then exit 1; fi
       - name: Compile proof
-        run: lake build No95Census
+        run: lake build No95PairCertificate
