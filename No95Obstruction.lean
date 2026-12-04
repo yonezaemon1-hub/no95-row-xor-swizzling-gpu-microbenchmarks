@@ -54,6 +54,20 @@ theorem all_half_masks_constant_excess :
       fourGroupMasks.all (fun t => twoPhaseHalfExcess s t == 4)) = true := by
   decide
 
+theorem any_four_group_masks_constant_excess (shared other : Nat)
+    (hShared : shared < 256) (hOther : other < 256)
+    (hSharedFour : (maskBlocks shared).length = 4)
+    (hOtherFour : (maskBlocks other).length = 4) :
+    twoPhaseHalfExcess shared other = 4 := by
+  have hs : shared ∈ fourGroupMasks := by
+    simp [fourGroupMasks, hShared, hSharedFour]
+  have ht : other ∈ fourGroupMasks := by
+    simp [fourGroupMasks, hOther, hOtherFour]
+  have h := all_half_masks_constant_excess
+  simp only [List.all_eq_true] at h
+  have hst := h shared hs other ht
+  simpa using hst
+
 -- A globally affine F₂ map has vanishing parallelogram difference.
 -- The displayed quadratic map violates it on row bit r₁ and column bit x₁.
 theorem quadratic_not_globally_affine :
