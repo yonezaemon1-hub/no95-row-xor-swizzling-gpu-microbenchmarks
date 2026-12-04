@@ -36,6 +36,7 @@ jobs:
           if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Obstruction.lean No95ProfileBridge.lean No95Representation.lean; then exit 1; fi
       - name: Compile proof
         run: |
-          lake build No95PairCertificate No95Obstruction
-          lake env lean No95ProfileBridge.lean
+          lake build No95Obstruction
           lake env lean No95Representation.lean
+          lake build No95PairCertificate
+          lake env lean No95ProfileBridge.lean
