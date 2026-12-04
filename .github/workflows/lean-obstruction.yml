@@ -1,0 +1,34 @@
+name: Lean obstruction proof
+on:
+  push:
+    branches: [lean-no95-formalization]
+    paths:
+      - 'No95Obstruction.lean'
+      - 'No95Lean.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+      - '.github/workflows/lean-obstruction.yml'
+  pull_request:
+    paths:
+      - 'No95Obstruction.lean'
+      - 'No95Lean.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+      - '.github/workflows/lean-obstruction.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Lean toolchain manager
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check absence of placeholders
+        run: |
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Obstruction.lean; then exit 1; fi
+      - name: Compile proof
+        run: lake build No95Obstruction
