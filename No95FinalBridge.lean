@@ -37,4 +37,61 @@ theorem all_exceptions_have_row_bridge_conditions :
       rowBridgeConditions (certifiedPhase i) (certifiedPhase j)) = true := by
   decide
 
+
+theorem row_bridge_conditions_elim (a b : Nat)
+    (h : rowBridgeConditions a b = true) :
+    (logicalSlice a (commonRowIndex a b)).length = 4 ∧
+    (∀ x, x < 8 →
+      a.testBit (8 * commonRowIndex a b + x) =
+        b.testBit (8 * commonRowIndex a b + x)) ∧
+    (∀ x, x < 8 →
+      b.testBit (8 * splitRowIndex a b + x) =
+        !a.testBit (8 * splitRowIndex a b + x)) := by
+  unfold rowBridgeConditions at h
+  simp only [Bool.and_eq_true] at h
+  rcases h with ⟨_, _, _, hFour, hSame, hComplement, _⟩
+  constructor
+  · simpa [logicalSlice] using hFour
+  constructor
+  · intro x hx
+    have hm : x ∈ List.range 8 := by simpa using hx
+    have he := (List.all_eq_true.mp hSame) x hm
+    simpa using he
+  · intro x hx
+    have hm : x ∈ List.range 8 := by simpa using hx
+    have he := (List.all_eq_true.mp hComplement) x hm
+    simpa using he
+
+theorem every_exception_inverse_row_score (i j : Nat)
+    (hPair : (i,j) ∈ exceptionalPairs)
+    (inv : Nat → Nat → Nat)
+    (hPerm : ((List.range 8).map
+      (inv (commonRowIndex (certifiedPhase i) (certifiedPhase j)))).Perm
+      (List.range 8))
+    (hBound : ∀ r g, inv r g < 8) :
+    let a := certifiedPhase i
+    let b := certifiedPhase j
+    let c := commonRowIndex a b
+    let s := splitRowIndex a b
+    paperTwoRowScore
+        (fun g => a.testBit (8*c + inv c g))
+        (fun g => a.testBit (8*s + inv s g)) +
+      paperTwoRowScore
+        (fun g => b.testBit (8*c + inv c g))
+        (fun g => b.testBit (8*s + inv s g)) = 4 := by
+  dsimp
+  have hAll := all_exceptions_have_row_bridge_conditions
+  simp only [List.all_eq_true] at hAll
+  obtain ⟨hFour, hSame, hComplement⟩ :=
+    row_bridge_conditions_elim (certifiedPhase i) (certifiedPhase j)
+      (hAll (i,j) hPair)
+  exact phase_profile_inverse_score
+    (certifiedPhase i) (certifiedPhase j)
+    (commonRowIndex (certifiedPhase i) (certifiedPhase j))
+    (splitRowIndex (certifiedPhase i) (certifiedPhase j))
+    (inv (commonRowIndex (certifiedPhase i) (certifiedPhase j)))
+    (inv (splitRowIndex (certifiedPhase i) (certifiedPhase j)))
+    hPerm (fun g => hBound _ g) (fun g => hBound _ g)
+    hSame hComplement hFour
+
 end No95
