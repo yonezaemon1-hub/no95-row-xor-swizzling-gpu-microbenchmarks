@@ -65,8 +65,11 @@ theorem score_bridge_conditions_elim (a b : Nat)
       b.testBit (8 * splitRowIndex a b + x) =
         !a.testBit (8 * splitRowIndex a b + x)) := by
   unfold scoreBridgeConditions at h
-  obtain ⟨hFour, hRest⟩ := Bool.and_eq_true.mp h
-  obtain ⟨hSame, hComplement⟩ := Bool.and_eq_true.mp hRest
+  have andTrue (p q : Bool) (hpq : (p && q) = true) :
+      p = true ∧ q = true := by
+    cases p <;> cases q <;> simp_all
+  obtain ⟨hFour, hRest⟩ := andTrue _ _ h
+  obtain ⟨hSame, hComplement⟩ := andTrue _ _ hRest
   constructor
   · simpa [logicalSlice] using hFour
   constructor

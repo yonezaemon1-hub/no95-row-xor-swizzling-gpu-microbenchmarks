@@ -1,15 +1,5 @@
 name: Lean proof check
 on:
-  push:
-    branches: [lean-no95-formalization]
-    paths:
-      - 'No95Lean.lean'
-      - 'No95Census.lean'
-      - 'No95PairCertificate.lean'
-      - 'No95PairChunk*.lean'
-      - 'lakefile.toml'
-      - 'lean-toolchain'
-      - '.github/workflows/lean.yml'
   pull_request:
     paths:
       - 'No95Lean.lean'

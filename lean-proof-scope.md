@@ -2,8 +2,8 @@
 
 Lean 4.36.0 source is kept in this draft branch separately from the published
 v1.0 manuscript and release. `lake build No95PairChunk0` through
-`No95PairChunk7`, `lake build No95Obstruction`, and
-`lake env lean No95ProfileBridge.lean` are checked in GitHub Actions.
+`No95PairChunk7`, `lake build No95Obstruction`, and the profile and
+final bridge files are checked in GitHub Actions on pull requests.
 No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
 
 ## Checked finite model
@@ -34,14 +34,18 @@ No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
   every such pair and arbitrary physical four-group masks S and T, the
   formal mask score equals four.
 
+- `No95Representation.lean` and `No95FinalBridge.lean` connect the certified
+  witnesses to the paper's two-row duplicate score. In
+  `every_exception_inverse_row_score`, each of the 168 certified exceptional
+  pairs has score sum four for any bounded inverse-row map whose common-row
+  values permute the eight columns.
+
 ## Remaining proof boundaries
 
-The exceptional logical-row witnesses and the universal physical-mask
-score are both formalized. A representation lemma that takes an arbitrary
-row-bijective function, forms its physical group masks S and T, and proves
-that its original phase score equals the mask score is still absent. Thus
-the final statement quantified directly over every row-bijective function
-has not yet been proved in Lean. The finite generator is not accompanied by a generic
+The inverse-row statement uses the two-row score and its explicit permutation
+and bound hypotheses. It does not by itself formalize the reduction from the
+paper's original full-layout score and arbitrary row-bijective layouts to
+that interface. The finite generator is not accompanied by a generic
 proof that every eight-element ternary-closed subset of F₂⁵ is one of its
 cosets. The universal degree-one lower bound requires a formal reduction of
 every row-bijective globally affine group map to a row-XOR map; the
