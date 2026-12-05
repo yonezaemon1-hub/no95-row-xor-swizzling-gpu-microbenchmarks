@@ -38,8 +38,25 @@ theorem all_exceptions_have_row_bridge_conditions :
   decide
 
 
-theorem row_bridge_conditions_elim (a b : Nat)
-    (h : rowBridgeConditions a b = true) :
+def scoreBridgeConditions (a b : Nat) : Bool :=
+  let c := commonRowIndex a b
+  let s := splitRowIndex a b
+  Bool.and ((logicalSlice a c).length == 4)
+    (Bool.and
+      ((List.range 8).all (fun x =>
+        a.testBit (8*c+x) == b.testBit (8*c+x)))
+      ((List.range 8).all (fun x =>
+        b.testBit (8*s+x) == !a.testBit (8*s+x))))
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem all_exceptions_have_score_bridge_conditions :
+    exceptionalPairs.all (fun (i,j) =>
+      scoreBridgeConditions (certifiedPhase i) (certifiedPhase j)) = true := by
+  decide
+
+theorem score_bridge_conditions_elim (a b : Nat)
+    (h : scoreBridgeConditions a b = true) :
     (logicalSlice a (commonRowIndex a b)).length = 4 ∧
     (∀ x, x < 8 →
       a.testBit (8 * commonRowIndex a b + x) =
@@ -47,9 +64,9 @@ theorem row_bridge_conditions_elim (a b : Nat)
     (∀ x, x < 8 →
       b.testBit (8 * splitRowIndex a b + x) =
         !a.testBit (8 * splitRowIndex a b + x)) := by
-  unfold rowBridgeConditions at h
-  simp only [Bool.and_eq_true] at h
-  rcases h with ⟨_, _, _, hFour, hSame, hComplement, _⟩
+  unfold scoreBridgeConditions at h
+  obtain ⟨hFour, hRest⟩ := Bool.and_eq_true.mp h
+  obtain ⟨hSame, hComplement⟩ := Bool.and_eq_true.mp hRest
   constructor
   · simpa [logicalSlice] using hFour
   constructor
@@ -80,10 +97,10 @@ theorem every_exception_inverse_row_score (i j : Nat)
         (fun g => b.testBit (8*c + inv c g))
         (fun g => b.testBit (8*s + inv s g)) = 4 := by
   dsimp
-  have hAll := all_exceptions_have_row_bridge_conditions
+  have hAll := all_exceptions_have_score_bridge_conditions
   simp only [List.all_eq_true] at hAll
   obtain ⟨hFour, hSame, hComplement⟩ :=
-    row_bridge_conditions_elim (certifiedPhase i) (certifiedPhase j)
+    score_bridge_conditions_elim (certifiedPhase i) (certifiedPhase j)
       (hAll (i,j) hPair)
   exact phase_profile_inverse_score
     (certifiedPhase i) (certifiedPhase j)
