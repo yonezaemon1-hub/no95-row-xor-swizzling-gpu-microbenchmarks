@@ -39,7 +39,7 @@ jobs:
       - name: Compile proof
         run: |
           lake build No95Obstruction
-          lake env lean No95Representation.lean
+          lake env lean -o .lake/build/lib/lean/No95Representation.olean No95Representation.lean
           lake build No95PairCertificate
           lake env lean No95ProfileBridge.lean
           lake env lean No95FinalBridge.lean
