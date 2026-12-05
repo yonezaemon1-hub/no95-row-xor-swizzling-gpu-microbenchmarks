@@ -52,18 +52,14 @@ No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
   the 168 exceptional pairs, then proves the full four-row scores sum to four
   for arbitrary row-bijective layouts (expressed by inverse row permutations).
 
-## Remaining proof boundaries
+## Degree, score equivalence, translation closure and signature DP
 
-The full four-row theorem uses the explicit inverse-row permutation and
-bound hypotheses, which every row-bijective layout satisfies. The pointwise
-multiplicity score matches the paper's definition; a generic theorem relating
-this score to the separate list-based `excess` implementation in
-`No95Lean.lean` has not been added. The generator coverage theorem quantifies
-over all rank-three affine cosets as defined by independent triples; a separate
-characterization of arbitrary eight-element ternary-closed subsets as such
-cosets is not provided. The universal degree-one lower bound requires a formal reduction of
-every row-bijective globally affine group map to a row-XOR map; the
-parallelogram witness alone concerns the displayed quadratic map. The
-translation-closure theorem, exact arbitrary-layout dynamic program, and
-hardware measurements are outside this Lean proof. Thus this is a verified
-finite-model supplement, not a formalization of the entire paper.
+- `No95AffineDegree.lean` constructs a single injective group relabeling and a four-offset XOR tuple for any row-bijective map of the form Mx + Nr + b. The equality of list scores holds for every phase on the 32 blocks.
+- `No95PolynomialDegree.lean` evaluates lists of binary monomials on the five input bits. `minimum_zero_excess_degree_two` gives the lower bound four on A,B,C for every row-bijective degree-at-most-one polynomial and supplies a row-bijective degree-at-most-two witness attaining zero.
+- `No95ScoreIdentity.lean` proves the counting identity for eight requests, constructs a bounded inverse on the physical groups, and equates the original forward list score and four-row inverse multiplicity score for every mask with eight selected blocks.
+- `No95Translation.lean` derives row-XOR dominance from invariance of the weighted phase list up to permutation for every common XOR translation. It treats offsets separately and proves weighted-total and peak bounds for their respective choices of shift. The ordered weighted theorem accepts, for example, real-valued charges through explicit order and addition laws.
+- `No95DynamicProgram.lean` proves attainment and optimality of the signature-stock Bellman recurrence for an anchored component, with a physical-column permutation realizing each feasible signature order. The duplicate cost counts the anchor and the remaining rows in each phase.
+
+## Remaining scope
+
+The generator covers all rank-three cosets given by independent triples. Characterizing every eight-element ternary-closed subset starting only from its closure predicate is a separate theorem. The DP proof covers the mathematical recurrence. The Python implementation, its pruning and runtime bounds, and the empirical GPU measurements have separate verification evidence. These theorems do not certify every ancillary finite count in the manuscript.
