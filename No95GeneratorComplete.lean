@@ -1,7 +1,8 @@
 import No95Census
 import Lean
 
-/-! Coverage of rank-three affine cosets by the finite phase generator. -/
+/-! Coverage of rank-three affine cosets by the finite phase generator.
+The generator lists canonical sorted bases, and swaps preserve their span. -/
 namespace No95
 
 theorem span_mask_swap_first (a b c : Nat) :
