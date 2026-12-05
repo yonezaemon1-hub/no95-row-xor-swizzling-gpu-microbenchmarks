@@ -30,7 +30,7 @@ jobs:
         run: |
           lake build No95Obstruction
           lake env lean -o .lake/build/lib/lean/No95Representation.olean No95Representation.lean
+          lake env lean -o .lake/build/lib/lean/No95FullScore.olean No95FullScore.lean
           lake build No95PairCertificate
           lake env lean No95ProfileBridge.lean
           lake env lean -o .lake/build/lib/lean/No95FinalBridge.olean No95FinalBridge.lean
-          lake env lean No95FullScore.lean
