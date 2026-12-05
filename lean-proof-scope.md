@@ -13,6 +13,12 @@ No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
   over all 4,096 shift tuples, with an attaining tuple.
 - `No95Census.lean` checks that the generator has 155 distinct three-spaces
   and 620 distinct translated phase masks.
+- `No95GeneratorComplete.lean` defines a rank-three affine phase as a
+  translation of the eight XOR sums of any independent triple in F₂⁵. Its
+  theorem `all_rank_three_affine_phases_generated` proves every such phase
+  belongs to the 620-element list, for any ordering of the chosen basis.
+  The proof verifies basis-swap invariance and then sorts the three basis
+  elements, connecting the generator's ordered triples to the full class.
 - `No95PairCertificate.lean` checks coverage and distinctness of the 620
   generated phase masks, and that exactly 168 of the 191,890 unordered pairs
   have disjoint certified XOR-feasible shift sets. All such pairs have the
@@ -52,9 +58,10 @@ The full four-row theorem uses the explicit inverse-row permutation and
 bound hypotheses, which every row-bijective layout satisfies. The pointwise
 multiplicity score matches the paper's definition; a generic theorem relating
 this score to the separate list-based `excess` implementation in
-`No95Lean.lean` has not been added. The finite generator is not accompanied by a generic
-proof that every eight-element ternary-closed subset of F₂⁵ is one of its
-cosets. The universal degree-one lower bound requires a formal reduction of
+`No95Lean.lean` has not been added. The generator coverage theorem quantifies
+over all rank-three affine cosets as defined by independent triples; a separate
+characterization of arbitrary eight-element ternary-closed subsets as such
+cosets is not provided. The universal degree-one lower bound requires a formal reduction of
 every row-bijective globally affine group map to a row-XOR map; the
 parallelogram witness alone concerns the displayed quadratic map. The
 translation-closure theorem, exact arbitrary-layout dynamic program, and
