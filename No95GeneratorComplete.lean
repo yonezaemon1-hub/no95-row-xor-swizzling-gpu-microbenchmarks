@@ -164,4 +164,21 @@ theorem every_independent_affine_coset_generated (a b c t : Nat)
           span_mask_swap_first b c a]
         exact canonical_basis_in_generator c b a t hc hb ha ht hcb hba hr3
 
+
+/-- A rank-three affine phase in the fixed five-bit space: the coset of
+three independent F₂ vectors, encoded by the eight distinct XOR sums. -/
+def IsRankThreeAffinePhase (phase : Nat) : Prop :=
+  ∃ a b c t : Nat, a < 32 ∧ b < 32 ∧ c < 32 ∧ t < 32 ∧
+    (span8 a b c).eraseDups.length = 8 ∧
+    phase = translateMask (spanMask a b c) t
+
+/-- Completeness of the 620-mask generator for every rank-three affine
+phase in F₂⁵, independent of the choice or ordering of a basis. -/
+theorem all_rank_three_affine_phases_generated (phase : Nat)
+    (hAffine : IsRankThreeAffinePhase phase) :
+    phase ∈ affinePhaseMasks := by
+  rcases hAffine with ⟨a, b, c, t, ha, hb, hc, ht, hind, rfl⟩
+  exact every_independent_affine_coset_generated a b c t
+    ha hb hc ht hind
+
 end No95
