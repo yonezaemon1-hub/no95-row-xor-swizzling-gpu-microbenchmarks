@@ -10,7 +10,7 @@ theorem span_mask_swap_first (a b c : Nat) :
   simp only [spanMask, span8, List.foldl_cons, List.foldl_nil, Nat.zero_or]
   have hab : a ^^^ b = b ^^^ a := by ac_rfl
   have habc : a ^^^ b ^^^ c = b ^^^ a ^^^ c := by ac_rfl
-  rw [hab, habc]
+  rw [habc, hab]
   ac_rfl
 
 theorem span_mask_swap_last (a b c : Nat) :
@@ -18,7 +18,7 @@ theorem span_mask_swap_last (a b c : Nat) :
   simp only [spanMask, span8, List.foldl_cons, List.foldl_nil, Nat.zero_or]
   have hbc : b ^^^ c = c ^^^ b := by ac_rfl
   have habc : a ^^^ b ^^^ c = a ^^^ c ^^^ b := by ac_rfl
-  rw [hbc, habc]
+  rw [habc, hbc]
   ac_rfl
 
 theorem canonical_basis_in_generator (a b c t : Nat)
