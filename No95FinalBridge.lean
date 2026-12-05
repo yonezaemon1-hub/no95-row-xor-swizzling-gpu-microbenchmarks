@@ -1,4 +1,4 @@
-import No95ProfileBridge
+import No95PairCertificate
 import No95Representation
 
 /-!
@@ -6,6 +6,9 @@ Deterministic row witnesses for all 168 certified exceptional phase pairs.
 The common and complementary rows are selected from the proved row profile.
 -/
 namespace No95
+
+def logicalSlice (phase row : Nat) : List Nat :=
+  (List.range 8).filter (fun x => phase.testBit (8 * row + x))
 
 def commonRowIndex (a b : Nat) : Nat :=
   ((List.range 4).filter (fun r => pairProfile a b r == (4,4,4))).headD 0
