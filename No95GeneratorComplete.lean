@@ -103,7 +103,7 @@ theorem independent_basis_distinct_bounded (a b c : Nat)
   simp only [List.all_eq_true] at h
   have he := h a (List.mem_range.mpr ha) b
     (List.mem_range.mpr hb) c (List.mem_range.mpr hc)
-  simpa [hind] using he
+  simpa [hind, and_assoc] using he
 
 /-- Every affine coset of the span of an arbitrary independent triple in
 F₂⁵ appears in the 620-element phase list, without an ordering hypothesis
