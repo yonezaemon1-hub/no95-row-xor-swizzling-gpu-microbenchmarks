@@ -2,8 +2,8 @@
 
 Lean 4.36.0 source is kept in this draft branch separately from the published
 v1.0 manuscript and release. `lake build No95PairChunk0` through
-`No95PairChunk7`, `lake build No95Obstruction`, and the profile and
-final bridge files are checked in GitHub Actions on pull requests.
+`No95PairChunk7`, `lake build No95Obstruction`, the profile and final bridge files, and the four-row score bridge are
+checked in GitHub Actions on pull requests.
 No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
 
 ## Checked finite model
@@ -37,15 +37,22 @@ No `sorry`, `admit`, `native_decide`, or unproved custom axiom is used.
 - `No95Representation.lean` and `No95FinalBridge.lean` connect the certified
   witnesses to the paper's two-row duplicate score. In
   `every_exception_inverse_row_score`, each of the 168 certified exceptional
-  pairs has score sum four for any bounded inverse-row map whose common-row
+  pairs has two-row score sum four for any bounded inverse-row map whose common-row
   values permute the eight columns.
+- `No95FullScore.lean` defines the original four-row local multiplicity score
+  as the sum over eight groups of max(0, occupied row count − 1). It proves
+  that this equals the two-row score when the other two rows are empty.
+  `No95Complete.lean` verifies the empty-row certificates for every one of
+  the 168 exceptional pairs, then proves the full four-row scores sum to four
+  for arbitrary row-bijective layouts (expressed by inverse row permutations).
 
 ## Remaining proof boundaries
 
-The inverse-row statement uses the two-row score and its explicit permutation
-and bound hypotheses. It does not by itself formalize the reduction from the
-paper's original full-layout score and arbitrary row-bijective layouts to
-that interface. The finite generator is not accompanied by a generic
+The full four-row theorem uses the explicit inverse-row permutation and
+bound hypotheses, which every row-bijective layout satisfies. The pointwise
+multiplicity score matches the paper's definition; a generic theorem relating
+this score to the separate list-based `excess` implementation in
+`No95Lean.lean` has not been added. The finite generator is not accompanied by a generic
 proof that every eight-element ternary-closed subset of F₂⁵ is one of its
 cosets. The universal degree-one lower bound requires a formal reduction of
 every row-bijective globally affine group map to a row-XOR map; the
