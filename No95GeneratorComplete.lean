@@ -42,4 +42,38 @@ theorem canonical_basis_in_generator (a b c t : Nat)
   simp only [List.mem_eraseDups, List.mem_flatMap, List.mem_map]
   exact ⟨spanMask a b c, hFlat, t, List.mem_range.mpr ht, rfl⟩
 
+
+-- A finite field F₂⁵ has precisely 32 elements. These checks establish
+-- independence invariance under the adjacent transpositions of a basis.
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem rank_preserved_by_first_swap :
+    (List.range 32).all (fun a =>
+      (List.range 32).all (fun b =>
+        (List.range 32).all (fun c =>
+          decide ((span8 a b c).eraseDups.length =
+            (span8 b a c).eraseDups.length)))) = true := by
+  decide
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem rank_preserved_by_last_swap :
+    (List.range 32).all (fun a =>
+      (List.range 32).all (fun b =>
+        (List.range 32).all (fun c =>
+          decide ((span8 a b c).eraseDups.length =
+            (span8 a c b).eraseDups.length)))) = true := by
+  decide
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem independent_basis_distinct :
+    (List.range 32).all (fun a =>
+      (List.range 32).all (fun b =>
+        (List.range 32).all (fun c =>
+          if (span8 a b c).eraseDups.length == 8 then
+            a != b && a != c && b != c
+          else true))) = true := by
+  decide
+
 end No95
