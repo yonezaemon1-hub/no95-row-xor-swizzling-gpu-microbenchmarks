@@ -76,4 +76,92 @@ theorem independent_basis_distinct :
           else true))) = true := by
   decide
 
+
+theorem rank_swap_first_bounded (a b c : Nat)
+    (ha : a < 32) (hb : b < 32) (hc : c < 32) :
+    (span8 a b c).eraseDups.length =
+      (span8 b a c).eraseDups.length := by
+  have h := rank_preserved_by_first_swap
+  simp only [List.all_eq_true] at h
+  simpa using h a (List.mem_range.mpr ha) b
+    (List.mem_range.mpr hb) c (List.mem_range.mpr hc)
+
+theorem rank_swap_last_bounded (a b c : Nat)
+    (ha : a < 32) (hb : b < 32) (hc : c < 32) :
+    (span8 a b c).eraseDups.length =
+      (span8 a c b).eraseDups.length := by
+  have h := rank_preserved_by_last_swap
+  simp only [List.all_eq_true] at h
+  simpa using h a (List.mem_range.mpr ha) b
+    (List.mem_range.mpr hb) c (List.mem_range.mpr hc)
+
+theorem independent_basis_distinct_bounded (a b c : Nat)
+    (ha : a < 32) (hb : b < 32) (hc : c < 32)
+    (hind : (span8 a b c).eraseDups.length = 8) :
+    a ≠ b ∧ a ≠ c ∧ b ≠ c := by
+  have h := independent_basis_distinct
+  simp only [List.all_eq_true] at h
+  have he := h a (List.mem_range.mpr ha) b
+    (List.mem_range.mpr hb) c (List.mem_range.mpr hc)
+  simpa [hind] using he
+
+/-- Every affine coset of the span of an arbitrary independent triple in
+F₂⁵ appears in the 620-element phase list, without an ordering hypothesis
+on the chosen basis. -/
+theorem every_independent_affine_coset_generated (a b c t : Nat)
+    (ha : a < 32) (hb : b < 32) (hc : c < 32) (ht : t < 32)
+    (hind : (span8 a b c).eraseDups.length = 8) :
+    translateMask (spanMask a b c) t ∈ affinePhaseMasks := by
+  obtain ⟨hneab, hneac, hnebc⟩ :=
+    independent_basis_distinct_bounded a b c ha hb hc hind
+  by_cases hab : a < b
+  · by_cases hbc : b < c
+    · exact canonical_basis_in_generator a b c t ha hb hc ht hab hbc hind
+    · have hcb : c < b := by omega
+      by_cases hac : a < c
+      · have hr : (span8 a c b).eraseDups.length = 8 := by
+          rw [← rank_swap_last_bounded a b c ha hb hc]
+          exact hind
+        rw [span_mask_swap_last a b c]
+        exact canonical_basis_in_generator a c b t ha hc hb ht hac hcb hr
+      · have hca : c < a := by omega
+        have hr1 : (span8 a c b).eraseDups.length = 8 := by
+          rw [← rank_swap_last_bounded a b c ha hb hc]
+          exact hind
+        have hr2 : (span8 c a b).eraseDups.length = 8 := by
+          rw [← rank_swap_first_bounded a c b ha hc hb]
+          exact hr1
+        rw [span_mask_swap_last a b c, span_mask_swap_first a c b]
+        exact canonical_basis_in_generator c a b t hc ha hb ht hca hab hr2
+  · have hba : b < a := by omega
+    by_cases hac : a < c
+    · have hr : (span8 b a c).eraseDups.length = 8 := by
+        rw [← rank_swap_first_bounded a b c ha hb hc]
+        exact hind
+      rw [span_mask_swap_first a b c]
+      exact canonical_basis_in_generator b a c t hb ha hc ht hba hac hr
+    · have hca : c < a := by omega
+      by_cases hbc : b < c
+      · have hr1 : (span8 b a c).eraseDups.length = 8 := by
+          rw [← rank_swap_first_bounded a b c ha hb hc]
+          exact hind
+        have hr2 : (span8 b c a).eraseDups.length = 8 := by
+          rw [← rank_swap_last_bounded b a c hb ha hc]
+          exact hr1
+        rw [span_mask_swap_first a b c, span_mask_swap_last b a c]
+        exact canonical_basis_in_generator b c a t hb hc ha ht hbc hca hr2
+      · have hcb : c < b := by omega
+        have hr1 : (span8 b a c).eraseDups.length = 8 := by
+          rw [← rank_swap_first_bounded a b c ha hb hc]
+          exact hind
+        have hr2 : (span8 b c a).eraseDups.length = 8 := by
+          rw [← rank_swap_last_bounded b a c hb ha hc]
+          exact hr1
+        have hr3 : (span8 c b a).eraseDups.length = 8 := by
+          rw [← rank_swap_first_bounded b c a hb hc ha]
+          exact hr2
+        rw [span_mask_swap_first a b c, span_mask_swap_last b a c,
+          span_mask_swap_first b c a]
+        exact canonical_basis_in_generator c b a t hc hb ha ht hcb hba hr3
+
 end No95
