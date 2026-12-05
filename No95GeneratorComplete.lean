@@ -1,0 +1,44 @@
+import No95Census
+import Lean
+
+/-! Coverage of rank-three affine cosets by the finite phase generator. -/
+namespace No95
+
+theorem span_mask_swap_first (a b c : Nat) :
+    spanMask a b c = spanMask b a c := by
+  simp only [spanMask, span8, List.foldl_cons, List.foldl_nil, Nat.zero_or]
+  have hab : a ^^^ b = b ^^^ a := by ac_rfl
+  have habc : a ^^^ b ^^^ c = b ^^^ a ^^^ c := by ac_rfl
+  rw [hab, habc]
+  ac_rfl
+
+theorem span_mask_swap_last (a b c : Nat) :
+    spanMask a b c = spanMask a c b := by
+  simp only [spanMask, span8, List.foldl_cons, List.foldl_nil, Nat.zero_or]
+  have hbc : b ^^^ c = c ^^^ b := by ac_rfl
+  have habc : a ^^^ b ^^^ c = a ^^^ c ^^^ b := by ac_rfl
+  rw [hbc, habc]
+  ac_rfl
+
+theorem canonical_basis_in_generator (a b c t : Nat)
+    (ha : a < 32) (hb : b < 32) (hc : c < 32) (ht : t < 32)
+    (hab : a < b) (hbc : b < c)
+    (hind : (span8 a b c).eraseDups.length = 8) :
+    translateMask (spanMask a b c) t ∈ affinePhaseMasks := by
+  have hBasis : (a,b,c) ∈ basisTriples := by
+    unfold basisTriples
+    apply List.mem_flatMap.mpr
+    refine ⟨a, List.mem_range.mpr ha, ?_⟩
+    apply List.mem_flatMap.mpr
+    refine ⟨b, List.mem_filter.mpr ⟨List.mem_range.mpr hb, by simpa using hab⟩, ?_⟩
+    apply List.mem_map.mpr
+    refine ⟨c, ?_, rfl⟩
+    exact List.mem_filter.mpr ⟨List.mem_range.mpr hc, by simp [hbc, hind]⟩
+  have hFlat : spanMask a b c ∈ flats := by
+    simp only [flats, List.mem_eraseDups, List.mem_map]
+    exact ⟨(a,b,c), hBasis, rfl⟩
+  unfold affinePhaseMasks
+  simp only [List.mem_eraseDups, List.mem_flatMap, List.mem_map]
+  exact ⟨spanMask a b c, hFlat, t, List.mem_range.mpr ht, rfl⟩
+
+end No95
