@@ -25,7 +25,9 @@ private theorem four_row_filter_two (c s : Nat) (hc : c < 4)
   have hp3 : 3 ≠ c → 3 ≠ s → p 3 = false := hOther 3 (by decide)
   rcases hcCases with rfl | rfl | rfl | rfl <;>
     rcases hsCases with rfl | rfl | rfl | rfl <;>
-    simp_all [List.filter_cons, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+    cases h0 : p 0 <;> cases h1 : p 1 <;>
+      cases h2 : p 2 <;> cases h3 : p 3 <;>
+      simp_all [List.filter_cons, Nat.add_comm]
 
 theorem paper_four_row_score_eq_two
     (phase c s : Nat) (inv : Nat → Nat → Nat)
