@@ -1,0 +1,32 @@
+name: Lean proof check
+on:
+  push:
+    branches: [lean-no95-formalization]
+    paths:
+      - 'No95Lean.lean'
+      - 'No95Census.lean'
+      - 'No95PairCertificate.lean'
+      - 'No95PairChunk*.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Lean toolchain manager
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check absence of placeholders
+        run: |
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Census.lean No95PairCertificate.lean No95PairChunk*.lean; then exit 1; fi
+      - name: Compile proof
+        run: lake build No95PairChunk${{ matrix.chunk }}

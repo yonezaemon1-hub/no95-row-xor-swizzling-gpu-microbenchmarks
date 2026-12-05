@@ -1,0 +1,46 @@
+name: Lean final integration
+on:
+  push:
+    branches: [lean-no95-formalization]
+    paths:
+      - 'lean-final-integration.trigger'
+permissions:
+  contents: read
+jobs:
+  certificates:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile finite certificates
+        run: lake build No95PairChunk${{ matrix.chunk }}
+  bridges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check absence of proof placeholders
+        run: |
+          if grep -nE '(^|[[:space:]])(sorry|admit|native_decide)([[:space:]]|$)' No95*.lean; then exit 1; fi
+      - name: Compile all bridges and generator completeness
+        run: |
+          lake build No95Obstruction
+          lake env lean -o .lake/build/lib/lean/No95Representation.olean No95Representation.lean
+          lake env lean -o .lake/build/lib/lean/No95FullScore.olean No95FullScore.lean
+          lake build No95PairCertificate
+          lake env lean No95ProfileBridge.lean
+          lake env lean -o .lake/build/lib/lean/No95FinalBridge.olean No95FinalBridge.lean
+          lake env lean No95Complete.lean
+          lake env lean No95GeneratorComplete.lean
