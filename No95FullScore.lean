@@ -1,7 +1,10 @@
-import No95FinalBridge
+import No95Representation
 
 /-! The exact four-row local multiplicity score in the 128-bit model. -/
 namespace No95
+
+def logicalSliceFour (phase row : Nat) : List Nat :=
+  (List.range 8).filter (fun x => phase.testBit (8 * row + x))
 
 def paperFourRowScore (phase : Nat) (inv : Nat → Nat → Nat) : Nat :=
   (List.range 8).foldl (fun total g =>
@@ -29,7 +32,7 @@ theorem paper_four_row_score_eq_two
     (hc : c < 4) (hs : s < 4) (hne : c ≠ s)
     (hBound : ∀ r g, inv r g < 8)
     (hEmpty : ∀ r, r < 4 → r ≠ c → r ≠ s →
-      logicalSlice phase r = []) :
+      logicalSliceFour phase r = []) :
     paperFourRowScore phase inv =
       paperTwoRowScore
         (fun g => phase.testBit (8*c + inv c g))
@@ -40,7 +43,7 @@ theorem paper_four_row_score_eq_two
     cases hb : phase.testBit (8*r + inv r g) with
     | false => rfl
     | true =>
-      have hm : inv r g ∈ logicalSlice phase r := by
+      have hm : inv r g ∈ logicalSliceFour phase r := by
         exact List.mem_filter.mpr ⟨List.mem_range.mpr (hBound r g), hb⟩
       rw [hEmpty r hr hrc hrs] at hm
       cases hm
