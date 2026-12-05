@@ -1,0 +1,25 @@
+name: Lean generator coverage
+on:
+  push:
+    branches: [lean-no95-formalization]
+    paths:
+      - 'No95GeneratorComplete.lean'
+      - 'No95Census.lean'
+      - 'No95Lean.lean'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check proof
+        run: |
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95GeneratorComplete.lean; then exit 1; fi
+          lake build No95Census
+          lake env lean No95GeneratorComplete.lean
