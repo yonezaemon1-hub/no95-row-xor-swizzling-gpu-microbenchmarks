@@ -1,6 +1,7 @@
 name: Lean obstruction proof
 on:
-  pull_request:
+  push:
+    branches: [lean-no95-formalization]
     paths:
       - 'No95Obstruction.lean'
       - 'No95ProfileBridge.lean'
@@ -11,7 +12,6 @@ on:
       - 'No95Lean.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
-      - '.github/workflows/lean-obstruction.yml'
 permissions:
   contents: read
 jobs:
