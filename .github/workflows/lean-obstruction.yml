@@ -1,0 +1,38 @@
+name: Lean obstruction proof
+on:
+  push:
+    branches: [lean-no95-formalization]
+    paths:
+      - 'No95Obstruction.lean'
+      - 'No95ProfileBridge.lean'
+      - 'No95Representation.lean'
+      - 'No95FinalBridge.lean'
+      - 'No95FullScore.lean'
+      - 'No95Complete.lean'
+      - 'No95Lean.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Lean toolchain manager
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check absence of placeholders
+        run: |
+          if grep -nE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' No95Lean.lean No95Obstruction.lean No95ProfileBridge.lean No95Representation.lean No95FinalBridge.lean No95FullScore.lean No95Complete.lean; then exit 1; fi
+      - name: Compile proof
+        run: |
+          lake build No95Obstruction
+          lake env lean -o .lake/build/lib/lean/No95Representation.olean No95Representation.lean
+          lake env lean -o .lake/build/lib/lean/No95FullScore.olean No95FullScore.lean
+          lake build No95PairCertificate
+          lake env lean No95ProfileBridge.lean
+          lake env lean -o .lake/build/lib/lean/No95FinalBridge.olean No95FinalBridge.lean
+          lake env lean No95Complete.lean
