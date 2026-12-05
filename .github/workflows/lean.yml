@@ -1,6 +1,7 @@
 name: Lean proof check
 on:
-  pull_request:
+  push:
+    branches: [lean-no95-formalization]
     paths:
       - 'No95Lean.lean'
       - 'No95Census.lean'
@@ -8,7 +9,6 @@ on:
       - 'No95PairChunk*.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
-      - '.github/workflows/lean.yml'
 permissions:
   contents: read
 jobs:
